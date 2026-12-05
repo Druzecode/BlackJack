@@ -118,6 +118,16 @@ test('blackjack pays 3:2', () => {
   assert.equal(s.bankroll, 115);
 });
 
+test('blackjack winnings round up to whole dollars', () => {
+  for (const [bet, net] of [[5, 8], [15, 23], [10, 15]]) {
+    const g = round(['AS', '10H', 'KS', '9H'], bet);
+    const s = g.getState();
+    assert.equal(s.results[0].net, net);
+    assert.equal(s.bankroll, 100 + net);
+    assert.ok(Number.isInteger(s.bankroll));
+  }
+});
+
 test('blackjack on both sides pushes; house blackjack beats 3-card 21', () => {
   let g = round(['AS', 'AH', 'KS', 'KH'], 10);
   assert.equal(g.getState().bankroll, 100);

@@ -332,7 +332,8 @@ function createGame({ rng = Math.random, stack = null, options = {} } = {}) {
   function settleAll(events) {
     results = hands.map((hand, i) => {
       const r = settleHand(hand.cards, house, { fromSplit: hand.fromSplit, bothBustPush: opts.bothBustPush });
-      const net = hand.bet * r.multiplier;
+      // Winnings round up to a whole dollar (e.g. 3:2 on $5 pays $8); losses and pushes are already whole.
+      const net = r.multiplier > 0 ? Math.ceil(hand.bet * r.multiplier) : hand.bet * r.multiplier;
       const payout = hand.bet + net; // stake returned plus winnings (0 on a loss)
       bankroll += payout;
       hand.result = r.outcome;

@@ -77,7 +77,7 @@ The empty `.nojekyll` file tells Pages to serve the files as they are.
   3. **Both bust** is a push.
   4. If only you bust you lose; if only the house busts you win.
   5. Otherwise the higher total wins. On equal totals the hand with fewer cards wins; equal cards is a push.
-- A 3:2 payout on an odd bet can make the bankroll fractional (e.g. $107.50).
+- Blackjack pays 3:2, rounded up to the nearest whole dollar (a $5 bet wins $8), so the bankroll is always whole dollars.
 
 ### Port notes
 
