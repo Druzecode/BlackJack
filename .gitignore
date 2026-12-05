@@ -1,13 +1,15 @@
 
 /.vs
 /.vscode
-/Blackjack/bin
-/Blackjack/obj
-/PythonBlackjack/__pycache__
-/PythonBlackjack/.pytest_cache
-/PythonBlackjack/tests/__pycache__
-/PythonBlackjack/venv
+/Dotnet/Blackjack/bin
+/Dotnet/Blackjack/obj
+/Python/__pycache__
+/Python/.pytest_cache
+/Python/tests/__pycache__
+/Python/venv
 settings.json
-PythonBlackjack/BlkJack.spec
-PythonBlackjack/build/
-PythonBlackjack/dist/
+Python/BlkJack.spec
+Python/build/
+Python/dist/
+
+node_modules/

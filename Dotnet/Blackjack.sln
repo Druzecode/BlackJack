@@ -5,7 +5,7 @@ VisualStudioVersion = 17.11.35312.102
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Blackjack", "Blackjack\Blackjack.csproj", "{7C76CE1A-43F7-468D-9819-69F30332F21D}"
 EndProject
-Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "PythonBlackjack", "PythonBlackjack\PythonBlackjack.pyproj", "{A3DA9608-2DA8-4D73-9B0B-43B7E451E6EB}"
+Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "PythonBlackjack", "..\Python\PythonBlackjack.pyproj", "{A3DA9608-2DA8-4D73-9B0B-43B7E451E6EB}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

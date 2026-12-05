@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackjack</title>
+<meta name="description" content="Play Blackjack against the house: hit, stand, split and double down. Starts with $100.">
+<meta name="theme-color" content="#0a3a2a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a3a2a'/%3E%3Ctext x='32' y='47' font-size='42' text-anchor='middle' fill='%23e8c15a' font-family='serif'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+<script src="js/engine.js" defer></script>
+<script src="js/view.js" defer></script>
+<script src="js/main.js" defer></script>
+</head>
+<body>
+<noscript><p style="margin:0;padding:16px;text-align:center;background:#8e2b2b;color:#fff;font-family:system-ui,sans-serif">Blackjack needs JavaScript. Please enable it in your browser to play.</p></noscript>
+<div class="app">
+  <header class="topbar">
+    <h1 class="title">Blackjack</h1>
+    <div class="stats">
+      <div class="stat"><span class="stat__label">Bankroll</span><span class="stat__value" id="bankroll">$100</span></div>
+      <div class="stat"><span class="stat__label">Bet</span><span class="stat__value" id="bet">$0</span></div>
+    </div>
+  </header>
+
+  <main class="table" id="table">
+    <div class="shoe" id="shoe" aria-hidden="true"><div class="card is-facedown"><div class="card__inner"><div class="card__face"></div><div class="card__back"></div></div></div><div class="card is-facedown"><div class="card__inner"><div class="card__face"></div><div class="card__back"></div></div></div><div class="card is-facedown"><div class="card__inner"><div class="card__face"></div><div class="card__back"></div></div></div></div>
+
+    <section class="area area--house" aria-label="House">
+      <h2 class="area__label">House</h2>
+      <div class="hand" id="house-hand" aria-label="House hand">
+        <div class="hand__cards"></div>
+        <div class="hand__meta"></div>
+      </div>
+    </section>
+
+    <div class="banner" id="banner" role="status" aria-live="polite">
+      <p class="banner__title"></p><p class="banner__detail"></p>
+    </div>
+
+    <section class="area area--player" aria-label="Player">
+      <h2 class="area__label">You</h2>
+      <div class="hands" id="player-hands">
+        <div class="hand" data-hand="0" aria-label="Hand 1"><div class="hand__cards"></div><div class="hand__meta"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="controls">
+    <div class="actions" role="group" aria-label="Actions" hidden>
+      <button class="btn btn--primary" data-action="hit" hidden>Hit <kbd>H</kbd></button>
+      <button class="btn" data-action="stand" hidden>Stand <kbd>S</kbd></button>
+      <button class="btn" data-action="double" hidden>Double <kbd>D</kbd></button>
+      <button class="btn" data-action="split" hidden>Split <kbd>P</kbd></button>
+    </div>
+
+    <div class="bet-panel" id="bet-panel">
+      <div class="chips" role="group" aria-label="Add to bet">
+        <button class="chip" type="button" data-value="5" aria-label="Add $5">5</button>
+        <button class="chip" type="button" data-value="10" aria-label="Add $10">10</button>
+        <button class="chip" type="button" data-value="25" aria-label="Add $25">25</button>
+        <button class="chip" type="button" data-value="50" aria-label="Add $50">50</button>
+        <button class="chip" type="button" data-value="100" aria-label="Add $100">100</button>
+      </div>
+      <div class="bet-row">
+        <label for="bet-input" class="sr-only">Bet amount in dollars</label>
+        <input id="bet-input" class="bet-input" type="number" inputmode="numeric" min="5" step="1" value="5" autocomplete="off">
+        <button class="btn btn--primary" type="button" data-action="deal">Deal <kbd>Enter</kbd></button>
+      </div>
+      <p class="bet-hint" id="bet-hint">Minimum bet $5</p>
+    </div>
+  </footer>
+</div>
+
+<div class="sr-only" id="sr-log" aria-live="polite"></div>
+
+<div class="overlay" id="gameover" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="go-title" aria-describedby="go-text">
+    <h2 class="modal__title" id="go-title">Game over</h2>
+    <p class="modal__text" id="go-text">You're out of money.</p>
+    <button class="btn btn--primary" type="button" data-action="restart">Play again</button>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackjack — mockup</title>
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <h1 class="title">Blackjack</h1>
+    <div class="stats">
+      <div class="stat"><span class="stat__label">Bankroll</span><span class="stat__value" id="bankroll">$60</span></div>
+      <div class="stat"><span class="stat__label">Bet</span><span class="stat__value" id="bet">$20</span></div>
+    </div>
+  </header>
+
+  <main class="table" id="table">
+    <div class="shoe" id="shoe" aria-hidden="true">
+      <div class="card is-facedown" data-rank="A" data-suit="♠" role="img" aria-label="A of ♠"><div class="card__inner"><div class="card__face"><span class="card__corner card__corner--tl"><span class="card__rank">A</span><span class="card__suit">♠</span></span><span class="card__center card__center--face" data-rank="A">♠</span><span class="card__corner card__corner--br"><span class="card__rank">A</span><span class="card__suit">♠</span></span></div><div class="card__back"></div></div></div>
+    </div>
+
+    <section class="area area--house" aria-label="House">
+      <h2 class="area__label">House</h2>
+      <div class="hand" id="house-hand">
+        <div class="hand__cards">
+          <div class="card card--red" data-rank="9" data-suit="♦" role="img" aria-label="9 of ♦"><div class="card__inner"><div class="card__face"><span class="card__corner card__corner--tl"><span class="card__rank">9</span><span class="card__suit">♦</span></span><span class="card__center" data-rank="9">♦</span><span class="card__corner card__corner--br"><span class="card__rank">9</span><span class="card__suit">♦</span></span></div><div class="card__back"></div></div></div>
+          <div class="card is-facedown" data-rank="K" data-suit="♣" role="img" aria-label="K of ♣"><div class="card__inner"><div class="card__face"><span class="card__corner card__corner--tl"><span class="card__rank">K</span><span class="card__suit">♣</span></span><span class="card__center card__center--face" data-rank="K">♣</span><span class="card__corner card__corner--br"><span class="card__rank">K</span><span class="card__suit">♣</span></span></div><div class="card__back"></div></div></div>
+        </div>
+        <div class="hand__meta"><span class="total-badge total-badge--hidden" aria-label="House shows 9">9 + ?</span></div>
+      </div>
+    </section>
+
+    <div class="banner banner--win" id="banner" role="status" aria-live="polite">
+      <p class="banner__title">You win!</p><p class="banner__detail">+$20</p>
+    </div>
+
+    <section class="area area--player" aria-label="Player">
+      <h2 class="area__label">You</h2>
+      <div class="hands hands--split" id="player-hands">
+        <div class="hand is-done" data-hand="0">
+          <div class="hand__cards">
+            <div class="card" data-rank="8" data-suit="♠" role="img" aria-label="8 of ♠"><div class="card__inner"><div class="card__face"><span class="card__corner card__corner--tl"><span class="card__rank">8</span><span class="card__suit">♠</span></span><span class="card__center" data-rank="8">♠</span><span class="card__corner card__corner--br"><span class="card__rank">8</span><span class="card__suit">♠</span></span></div><div class="card__back"></div></div></div>
+            <div class="card card--red" data-rank="3" data-suit="♥" role="img" aria-label="3 of ♥"><div class="card__inner"><div class="card__face"><span class="card__corner card__corner--tl"><span class="card__rank">3</span><span class="card__suit">♥</span></span><span class="card__center" data-rank="3">♥</span><span class="card__corner card__corner--br"><span class="card__rank">3</span><span class="card__suit">♥</span></span></div><div class="card__back"></div></div></div>
+            <div class="card card--red" data-rank="10" data-suit="♦" role="img" aria-label="10 of ♦"><div class="card__inner"><div class="card__face"><span class="card__corner card__corner--tl"><span class="card__rank">10</span><span class="card__suit">♦</span></span><span class="card__center" data-rank="10">♦</span><span class="card__corner card__corner--br"><span class="card__rank">10</span><span class="card__suit">♦</span></span></div><div class="card__back"></div></div></div>
+          </div>
+          <div class="hand__meta"><span class="total-badge">21</span><span class="hand__bet">$20</span></div>
+        </div>
+        <div class="hand is-active" data-hand="1" aria-current="true">
+          <div class="hand__cards">
+            <div class="card" data-rank="8" data-suit="♣" role="img" aria-label="8 of ♣"><div class="card__inner"><div class="card__face"><span class="card__corner card__corner--tl"><span class="card__rank">8</span><span class="card__suit">♣</span></span><span class="card__center" data-rank="8">♣</span><span class="card__corner card__corner--br"><span class="card__rank">8</span><span class="card__suit">♣</span></span></div><div class="card__back"></div></div></div>
+            <div class="card card--red" data-rank="A" data-suit="♥" role="img" aria-label="A of ♥"><div class="card__inner"><div class="card__face"><span class="card__corner card__corner--tl"><span class="card__rank">A</span><span class="card__suit">♥</span></span><span class="card__center card__center--face" data-rank="A">♥</span><span class="card__corner card__corner--br"><span class="card__rank">A</span><span class="card__suit">♥</span></span></div><div class="card__back"></div></div></div>
+          </div>
+          <div class="hand__meta"><span class="total-badge total-badge--soft">19</span><span class="hand__bet">$20</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="controls">
+    <div class="actions" role="group" aria-label="Actions">
+      <button class="btn btn--primary" data-action="hit">Hit <kbd>H</kbd></button>
+      <button class="btn" data-action="stand">Stand <kbd>S</kbd></button>
+      <button class="btn" data-action="double" hidden>Double <kbd>D</kbd></button>
+      <button class="btn" data-action="split" hidden>Split <kbd>P</kbd></button>
+    </div>
+
+    <!-- Bet panel shown between rounds (static preview, hidden mid-hand) -->
+    <div class="bet-panel" id="bet-panel" hidden>
+      <div class="chips" role="group" aria-label="Add to bet">
+        <button class="chip" data-value="5" aria-label="Add $5">5</button>
+        <button class="chip" data-value="10" aria-label="Add $10">10</button>
+        <button class="chip" data-value="25" aria-label="Add $25">25</button>
+        <button class="chip" data-value="50" aria-label="Add $50">50</button>
+        <button class="chip" data-value="100" aria-label="Add $100">100</button>
+      </div>
+      <div class="bet-row">
+        <label for="bet-input" class="sr-only">Bet amount</label>
+        <input id="bet-input" class="bet-input" type="number" inputmode="numeric" min="5" step="1" value="20">
+        <button class="btn btn--primary" data-action="deal">Deal <kbd>Enter</kbd></button>
+      </div>
+      <p class="bet-hint" id="bet-hint">Minimum bet $5</p>
+    </div>
+  </footer>
+</div>
+
+<!-- Game-over modal (hidden in mockup; remove [hidden] to preview) -->
+<div class="overlay" id="gameover" hidden>
+  <div class="modal" role="alertdialog" aria-labelledby="go-title" aria-describedby="go-text">
+    <h2 class="modal__title" id="go-title">Game over</h2>
+    <p class="modal__text" id="go-text">You're out of money.</p>
+    <button class="btn btn--primary" data-action="restart">Play again</button>
+  </div>
+</div>
+
+<script>
+// Mockup-only: ?state=bet | banner | gameover | deal  to preview other states
+const q = new URLSearchParams(location.search).get('state');
+const $ = s => document.querySelector(s);
+if (q === 'bet') { $('.actions').hidden = true; $('#bet-panel').hidden = false; }
+if (q === 'banner') $('#banner').classList.add('is-visible');
+if (q === 'gameover') $('#gameover').hidden = false;
+if (q === 'deal') document.querySelectorAll('#table .card:not(#shoe .card)').forEach((c,i)=>{
+  c.style.setProperty('--deal-x','300px'); c.style.setProperty('--deal-y','-200px');
+  c.style.setProperty('--deal-delay', i*220+'ms'); c.classList.add('is-dealing');
+});
+</script>
+</body>
+</html>
