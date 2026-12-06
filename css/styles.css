@@ -99,6 +99,7 @@ body {
 
 /* ---------- table ---------- */
 .table {
+  container-type: inline-size;
   position: relative; flex: 1; display: flex; flex-direction: column; justify-content: space-between;
   gap: var(--space-2); padding: var(--space-4) var(--space-3);
   border: 2px solid rgba(232, 193, 90, .35); border-radius: 28px;
@@ -123,8 +124,21 @@ body {
   border: 2px solid transparent;
   transition: border-color var(--t-fast), background-color var(--t-fast), opacity var(--t-fast), transform var(--t-fast);
 }
-.hand__cards { display: flex; min-height: var(--card-h); padding-left: calc(var(--card-overlap) * -1 * 0); }
-.hand__cards > .card + .card { margin-left: var(--card-overlap); }
+.hand__cards {
+  display: flex; min-height: var(--card-h);
+  /* Long hands: view.js sets --n (card count). Cards overlap progressively so the hand never exceeds --maxw. */
+  --maxw: calc(100cqw - 24px);
+  --step: max(8px, min(calc(var(--card-w) + var(--card-overlap)), calc((var(--maxw) - var(--card-w)) / (var(--n, 2) - 1))));
+}
+.hand__cards > .card + .card { margin-left: calc(var(--step) - var(--card-w)); }
+.hands--split .hand__cards { --maxw: calc((100cqw - 56px) / 2); }
+@media (min-width: 561px) { #house-hand .hand__cards { --maxw: calc(100cqw - 2 * (var(--card-w) * .6 + 32px)); } } /* keep clear of the shoe */
+@media (max-width: 560px) {
+  /* a long split hand takes its own row so its cards stay legible */
+  .hands--split .hand--long { flex-basis: 100%; }
+  .hands--split .hand--long .hand__cards { --maxw: calc(100cqw - 24px); }
+  #house-hand.hand--long { margin-top: 20px; } /* drop a long house hand below the shoe */
+}
 .hand__meta { display: flex; align-items: center; gap: var(--space-2); min-height: 28px; }
 .hand__bet { font: 600 .8rem var(--font-num); color: var(--gold); }
 
@@ -224,7 +238,7 @@ body {
 .chip[data-value="10"]  { --chip: #2563b8; }
 .chip[data-value="25"]  { --chip: #1e8a4c; }
 .chip[data-value="50"]  { --chip: #7a3fb0; }
-.chip[data-value="100"] { --chip: #222; }
+.chip--max { --chip: #b8860b; color: #1f1500; font-size: .8rem; letter-spacing: .02em; text-shadow: 0 1px 0 rgba(255,255,255,.35); border-color: rgba(31,21,0,.8); }
 .chip:hover { transform: translateY(-3px); }
 .chip:active { transform: translateY(1px) scale(.96); }
 .chip:disabled { filter: grayscale(.9) brightness(.6); cursor: not-allowed; transform: none; }

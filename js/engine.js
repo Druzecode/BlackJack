@@ -76,36 +76,26 @@ function isBlackjack(cards, fromSplit = false) {
 function settleHand(playerCards, houseCards, { fromSplit = false, bothBustPush = true } = {}) {
   const p = handValue(playerCards).total;
   const h = handValue(houseCards).total;
-  const pn = playerCards.length;
-  const hn = houseCards.length;
   const res = (outcome, multiplier, reason) => ({ outcome, multiplier, reason });
 
-  // 1. Five-card rule
-  const p5 = pn === 5 && p <= 21;
-  const h5 = hn === 5 && h <= 21;
-  if (p5 && !h5) return res('win', 1, 'fiveCard');
-  if (h5 && !p5 && p <= 21) return res('lose', -1, 'houseFiveCard');
-
-  // 2. Blackjack
+  // 1. Blackjack
   const pBJ = isBlackjack(playerCards, fromSplit);
   const hBJ = isBlackjack(houseCards);
   if (pBJ && hBJ) return res('push', 0, 'bothBlackjack');
   if (pBJ) return res('win', 1.5, 'blackjack');
   if (hBJ) return res('lose', -1, 'houseBlackjack');
 
-  // 3. Both bust
+  // 2. Both bust
   if (p > 21 && h > 21) {
     return bothBustPush ? res('push', 0, 'bothBust') : res('lose', -1, 'bust');
   }
-  // 4. One bust
+  // 3. One bust
   if (p > 21) return res('lose', -1, 'bust');
   if (h > 21) return res('win', 1, 'houseBust');
 
-  // 5. Totals, then fewer cards
+  // 4. Higher total wins; equal totals push (card count is irrelevant)
   if (p > h) return res('win', 1, 'higherTotal');
   if (p < h) return res('lose', -1, 'lowerTotal');
-  if (pn < hn) return res('win', 1, 'fewerCards');
-  if (pn > hn) return res('lose', -1, 'moreCards');
   return res('push', 0, 'tie');
 }
 
@@ -171,7 +161,7 @@ function createGame({ rng = Math.random, stack = null, options = {} } = {}) {
     if (total > 21) {
       hand.status = 'bust';
       emit(events, { type: 'bust', handIndex: i });
-    } else if (total === 21 || hand.cards.length >= 5 || hand.doubled) {
+    } else if (total === 21 || hand.doubled) {
       hand.status = 'stand';
       emit(events, { type: 'stand', handIndex: i, auto: true });
     }
@@ -320,7 +310,7 @@ function createGame({ rng = Math.random, stack = null, options = {} } = {}) {
       return { events, done: false };
     }
     const { total } = handValue(house);
-    if (total < 17 && house.length < 5) {
+    if (total < 17) {
       dealTo(events, 'house', 0);
       return { events, done: false };
     }

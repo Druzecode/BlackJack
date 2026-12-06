@@ -238,8 +238,6 @@ async function processEvents(events) {
 
 function describe(s, playerTotal, houseTotal) {
   switch (s.reason) {
-    case 'fiveCard': return ['Five-card rule: you win!', 'win'];
-    case 'houseFiveCard': return ['Five-card rule: the house wins', 'lose'];
     case 'blackjack': return ['Blackjack! You win!', 'blackjack'];
     case 'bothBlackjack': return ['Push: both have blackjack', 'push'];
     case 'houseBlackjack': return ['House has blackjack. You lose', 'lose'];
@@ -248,8 +246,6 @@ function describe(s, playerTotal, houseTotal) {
     case 'houseBust': return ['House busts. You win!', 'win'];
     case 'higherTotal': return [`You win: ${playerTotal} beats ${houseTotal}`, 'win'];
     case 'lowerTotal': return [`You lose: ${houseTotal} beats ${playerTotal}`, 'lose'];
-    case 'fewerCards': return [`You win: ${playerTotal} each, but you used fewer cards`, 'win'];
-    case 'moreCards': return [`You lose: ${playerTotal} each, but the house used fewer cards`, 'lose'];
     default: return [`Push: ${playerTotal} each`, 'push'];
   }
 }
@@ -369,8 +365,7 @@ function doAction(name) {
 // Focus the bet input between rounds. On touch devices that would pop up the keyboard,
 // so focus the Deal button instead.
 function focusBetting() {
-  const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-  (touch ? els.dealBtn : els.betInput).focus({ preventScroll: true });
+  (isTouch() ? els.dealBtn : els.betInput).focus({ preventScroll: true });
 }
 
 
@@ -404,6 +399,14 @@ function prepareBetInput(state) {
   els.betInput.value = String(Math.max(bet, Math.min(MIN_BET, max)));
   validateBet();
 }
+
+function setMaxBet() {
+  els.betInput.value = String(Math.floor(game.getState().bankroll));
+  validateBet();
+}
+
+// Touch / coarse-pointer devices: never focus the bet input (it would open the on-screen keyboard).
+const isTouch = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
 function addToBet(amount) {
   const max = Math.floor(game.getState().bankroll);
@@ -448,7 +451,8 @@ document.addEventListener('click', (e) => {
   if (chip) {
     if (busy || chip.disabled) return;
     view.bumpChip(chip);
-    addToBet(Number(chip.dataset.value));
+    if (chip.dataset.action === 'max') setMaxBet();
+    else addToBet(Number(chip.dataset.value));
     return;
   }
   const btn = e.target.closest('[data-action]');
@@ -456,7 +460,7 @@ document.addEventListener('click', (e) => {
   switch (btn.dataset.action) {
     case 'hit': case 'stand': case 'double': case 'split': doAction(btn.dataset.action); break;
     case 'deal': doDeal(); break;
-    case 'clear': if (!busy) { els.betInput.value = ''; validateBet(); els.betInput.focus(); } break;
+    case 'clear': if (!busy) { els.betInput.value = ''; validateBet(); if (!isTouch()) els.betInput.focus(); } break;
     case 'restart': doRestart(); break;
     default: break;
   }
@@ -477,6 +481,10 @@ document.addEventListener('keydown', (e) => {
   if (key === 'Enter') {
     if (onButton) return; // native button activation handles it
     if (!els.betPanel.hidden) { e.preventDefault(); doDeal(); }
+    return;
+  }
+  if (key === 'm') {
+    if (!els.betPanel.hidden && !busy) { e.preventDefault(); setMaxBet(); }
     return;
   }
   if (inInput) return;

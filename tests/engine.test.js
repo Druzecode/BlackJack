@@ -146,51 +146,57 @@ test('hand auto-stands at 21', () => {
   assert.equal(g.getState().phase, 'houseTurn');
 });
 
-test('fewer cards wins on equal totals; equal cards pushes', () => {
-  // P: 10,9 = 19 (2 cards). H: 4,5 + 10 = 19 (3 cards).
+test('equal totals push regardless of card count', () => {
+  // P: 10,9 = 19 (2 cards). H: 4,5,K = 19 (3 cards).
   let g = round(['10S', '4H', '9S', '5H', 'KD'], 10, ['stand']);
-  assert.equal(g.getState().results[0].reason, 'fewerCards');
-  assert.equal(g.getState().bankroll, 110);
-  // P: 2,3,4 + 10 = 19 (4 cards, hit to 19) vs H: 10,9 => player has more cards, loses.
+  assert.equal(g.getState().results[0].outcome, 'push');
+  assert.equal(g.getState().results[0].reason, 'tie');
+  assert.equal(g.getState().bankroll, 100);
+  // P: 2,3,4,10 = 19 (4 cards) vs H: 10,9 = 19 (2 cards)
   g = round(['2S', '10H', '3S', '9H', '4D', '10D'], 10, ['hit', 'hit', 'stand']);
-  assert.equal(g.getState().results[0].reason, 'moreCards');
-  assert.equal(g.getState().bankroll, 90);
-  // equal
+  assert.equal(g.getState().results[0].outcome, 'push');
+  assert.equal(g.getState().bankroll, 100);
+  // equal cards, equal totals
   g = round(['10S', '10H', '9S', '9H'], 10, ['stand']);
   assert.equal(g.getState().results[0].reason, 'tie');
   assert.equal(g.getState().bankroll, 100);
 });
 
-test('five-card rule: player wins', () => {
-  // P: 2,3,2,3,2 = 12, five cards. H: 10,9 = 19.
-  const g = round(['2S', '10H', '3S', '9H', '2H', '3H', '2D'], 10, ['hit', 'hit', 'hit']);
+test('a five-card hand has no special rule', () => {
+  // P: 2,3,2,3,2 = 12 in 5 cards vs house 19: an ordinary loss.
+  const g = mk(['2S', '10H', '3S', '9H', '2H', '3H', '2D']);
+  g.placeBet(10);
+  g.hit(); g.hit(); g.hit();
+  assert.equal(g.getState().hands[0].cards.length, 5);
+  assert.equal(g.getState().hands[0].status, 'active'); // no auto-stand at 5 cards
+  g.stand(); g.playHouse();
+  assert.equal(g.getState().results[0].reason, 'lowerTotal');
+  assert.equal(g.getState().bankroll, 90);
+  // house with 5 cards <= 21 does not beat a player with fewer cards
+  assert.equal(settleHand(cards('10S', '9H'), cards('2S', '3S', '2H', '3H', '2D')).reason, 'higherTotal');
+});
+
+test('player can hit a 6th card and beyond', () => {
+  // P: 2,2,2,2,3,3,3,3 = 20 in 8 cards. H: 10,7 = 17.
+  const g = mk(['2S', '10H', '2H', '7H', '2C', '2D', '3S', '3H', '3C', '3D']);
+  g.placeBet(10);
+  for (let i = 0; i < 6; i++) { assert.ok(g.availableActions().includes('hit')); assert.ok(g.hit().ok); }
   const s = g.getState();
-  assert.equal(s.hands[0].cards.length, 5);
-  assert.equal(s.results[0].reason, 'fiveCard');
-  assert.equal(s.bankroll, 110);
+  assert.equal(s.hands[0].cards.length, 8);
+  assert.equal(s.hands[0].total, 20);
+  assert.equal(s.hands[0].status, 'active');
+  g.stand(); g.playHouse();
+  assert.equal(g.getState().results[0].reason, 'higherTotal');
+  assert.equal(g.getState().bankroll, 110);
 });
 
-test('five-card rule: both have five cards falls through to totals', () => {
-  // P: 2,3,2,3,2 = 12. H: 2,2,2,2,... house hits <17: 2,3,2,3,2 => 12 five cards.
-  // deal: P2 H2 P3 H3 ; then P hits 2,3,2 ; house draws 2,3,2... use distinct suits
-  const g = round(['2S', '2H', '3S', '3H', '2C', '3C', '2D', '2D', '3D', '3D'].map((c, i) => (i === 7 ? '4H' : i === 8 ? '4D' : i === 9 ? '4C' : c)), 10, ['hit', 'hit', 'hit']);
+test('house keeps hitting past 5 cards while under 17', () => {
+  // H: 2,3,2,3,2,3,2 = 17 in 7 cards. P: 10,9 = 19.
+  const g = round(['10S', '2H', '9S', '3H', '2C', '3C', '2D', '3D', '2S'], 10, ['stand']);
   const s = g.getState();
-  assert.equal(s.hands[0].cards.length, 5);
-  assert.equal(s.house.cards.length, 5);
-  assert.notEqual(s.results[0].reason, 'fiveCard');
-});
-
-test('five-card rule: house five-card beats player without five cards, not a bust', () => {
-  assert.equal(settleHand(cards('10S', '9H'), cards('2S', '3S', '2H', '3H', '2D')).reason, 'houseFiveCard');
-  assert.equal(settleHand(cards('AS', 'KH'), cards('2S', '3S', '2H', '3H', '2D')).reason, 'houseFiveCard');
-  assert.equal(settleHand(cards('10S', '9H', '5C'), cards('2S', '3S', '2H', '3H', '2D')).reason, 'bust');
-});
-
-test('house with five cards stops hitting', () => {
-  // house 2,3,2,3 then 2 => 12 with 5 cards; stops although < 17
-  const g = round(['10S', '2H', '9S', '3H', '2C', '3C', '2D'].slice(0, 4).concat(['2C', '3C', '2D', '9D']), 10, ['stand']);
-  assert.equal(g.getState().house.cards.length, 5);
-  assert.equal(g.getState().results[0].reason, 'houseFiveCard');
+  assert.equal(s.house.cards.length, 7);
+  assert.equal(s.house.total, 17);
+  assert.equal(s.results[0].reason, 'higherTotal');
 });
 
 test('double: eligibility, one card, doubled bet, payout', () => {

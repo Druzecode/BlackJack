@@ -72,6 +72,13 @@ function createCardEl(card, { faceDown = false } = {}) {
   return el;
 }
 
+/** Record the card count on a `.hand__cards` (CSS uses --n to overlap long hands) and flag long hands. */
+function setCount(cardsEl) {
+  const n = cardsEl.children.length;
+  cardsEl.style.setProperty('--n', String(Math.max(n, 1)));
+  cardsEl.closest('.hand')?.classList.toggle('hand--long', n >= 6);
+}
+
 /** Slide siblings smoothly when layout shifts (FLIP). */
 function flipShift(els, before) {
   if (prefersReducedMotion()) return;
@@ -93,6 +100,7 @@ function dealCard(handCardsEl, card, { faceDown = false, delay = 0 } = {}) {
   const siblings = [...handCardsEl.children];
   const before = siblings.map((s) => s.getBoundingClientRect());
   handCardsEl.appendChild(el);
+  setCount(handCardsEl);
   flipShift(siblings, before);
   if (prefersReducedMotion()) return Promise.resolve(el);
 
@@ -202,6 +210,7 @@ function splitHand(container = $('#player-hands'), handIndex = 0) {
   const added = buildHand(handIndex + 1);
   from.after(added);
   if (moving) getHandCardsEl(added).appendChild(moving);
+  setCount(getHandCardsEl(from)); setCount(getHandCardsEl(added));
   getHands(container).forEach((h, i) => { h.dataset.hand = String(i); h.setAttribute('aria-label', `Hand ${i + 1}`); });
   container.classList.add('hands--split');
   flipShift(allCards, before);
@@ -323,6 +332,7 @@ async function clearTable() {
   }
   const house = getHouseHand();
   getHandCardsEl(house).textContent = '';
+  setCount(getHandCardsEl(house));
   setTotal(house, { total: null });
   setHandState(house, null);
   renderHands($('#player-hands'), 1);

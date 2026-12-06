@@ -40,6 +40,8 @@ You can also serve the repo root over http:
 
 then open the printed URL (e.g. http://localhost:8000).
 
+**Keyboard:** `H` hit, `S` stand, `D` double, `P` split, `Enter` deal, `M` bet everything (Max), `N` play again after game over.
+
 **Run the tests** (Node 18+, no dependencies to install)
 
     npm test
@@ -69,14 +71,13 @@ The empty `.nojekyll` file tells Pages to serve the files as they are.
 - Hit, Stand, Double, Split:
   - **Double:** first two cards only, total of 10 or 11, and you must be able to cover the extra bet. You get exactly one more card.
   - **Split:** first two cards of the same rank, and you must be able to cover a second bet. No re-splitting. Each hand gets a second card and is played in turn; doubling is allowed on a split hand.
-- A hand stands automatically at 21 or at 5 cards. A busted hand is over.
+- A hand stands automatically at 21. A busted hand is over. There is no card limit.
 - The house always plays out, even if you busted. It hits below 17 and stands on all 17s (including soft 17).
 - Settlement, in order, for each hand:
-  1. **Five-card rule:** a hand of 5 cards totalling 21 or less beats the other side unless both have one. A house 5-card hand (21 or less) beats a player hand without 5 cards, unless that player busted.
-  2. **Blackjack** (a 2-card 21, not on a split hand) pays 3:2. Blackjack on both sides is a push. A house blackjack beats everything else.
-  3. **Both bust** is a push.
-  4. If only you bust you lose; if only the house busts you win.
-  5. Otherwise the higher total wins. On equal totals the hand with fewer cards wins; equal cards is a push.
+  1. **Blackjack** (a 2-card 21, not on a split hand) pays 3:2. Blackjack on both sides is a push. A house blackjack beats everything else.
+  2. **Both bust** is a push.
+  3. If only you bust you lose; if only the house busts you win.
+  4. Otherwise the higher total wins. Equal totals are a push, regardless of how many cards each side used.
 - Blackjack pays 3:2, rounded up to the nearest whole dollar (a $5 bet wins $8), so the bankroll is always whole dollars.
 
 ### Port notes
@@ -87,7 +88,7 @@ The web engine is ported from `Dotnet/Blackjack/Game.cs` and deliberately fixes 
 - **Shuffle:** `Random.Next(0, 51)` never picks card 51, and 300 random swaps are biased. The port uses Fisher-Yates with an injectable RNG.
 - **Deck exhaustion:** the C# has no handling for a deck that runs out mid-round (it would crash). The port reshuffles the cards not in play.
 - **Minimum bet:** the C# says bets of $5 or less are invalid but accepts exactly $5. The port accepts $5 and rejects non-integers.
-- **Five-card rule:** the C# uses `total < 21` (excluding a five-card 21), and its house-wins branch tests `player.num_of_cards == 5 && player.num_of_cards != 5`, which can never be true. The port implements the rule as described above.
+- **Five-card rule and fewer-cards tiebreak:** the C# has a five-card rule (with bugs: it uses `total < 21` and its house-wins branch can never fire) and a fewer-cards tiebreak on equal totals. Both are intentionally dropped in the web version; equal totals are simply a push.
 - **Split:**
   - The C# ignores a split choice on split hands, so re-splitting isn't properly blocked.
   - One `bet` is shared by reference between both hands, so doubling one hand changes the other.
@@ -95,5 +96,5 @@ The web engine is ported from `Dotnet/Blackjack/Game.cs` and deliberately fixes 
   - A split 21 counted as a blackjack and paid 3:2.
   - The port keeps a separate bet per hand, blocks re-splitting and pays a split 21 at 1:1.
 - **Doubling:** the C# adds the new card to a stale total. The port recomputes totals from the cards.
-- **Hand size:** the C# hand array holds 5 cards. The port stops the house (and players) at 5 cards.
+- **Hand size:** the C# hand array holds only 5 cards. The web version has no card limit (it draws from a reshuffled deck if needed).
 - **Deal order:** the web version deals player, house, player, house (hidden). The C# deals two to the player, then two to the house.
